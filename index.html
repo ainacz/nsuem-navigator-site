@@ -41,7 +41,7 @@
     .platform-detail { display: block; margin-top: 4px; font-size: 12px; color: #fff; }
     .arrow { margin-left: auto; width: 20px; height: 20px; flex: 0 0 auto; }
     .features { margin-top: 64px; padding-top: 30px; border-top: 1px solid var(--line); }
-    .features > h2, .repeat-cta h2 { margin: 0 0 24px; font: 500 24px/1.5 var(--display); letter-spacing: -.6px; }
+    .features > h2, .campus-section h2, .repeat-cta h2 { margin: 0 0 24px; font: 500 24px/1.5 var(--display); letter-spacing: -.6px; }
     .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .feature-card { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 16px; }
     .feature-card h3 { margin: 0 0 12px; }
@@ -65,7 +65,20 @@
     .room-pilot h3 { margin: 0 0 12px; }
     .room-pilot p { margin: 0; font-size: 15px; line-height: 1.7; }
     .room-pilot .room-note { margin-top: 12px; color: var(--muted); font-size: 13px; }
-    .repeat-cta { margin-top: 48px; }
+    .campus-section, .repeat-cta { margin-top: 48px; }
+    .campus-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: stretch; background: #f2f5fa; border-radius: 16px; }
+    .campus-copy { align-self: center; padding: 28px; }
+    .campus-copy p { margin: 0 0 18px; color: var(--muted); font: 15px/1.65 Verdana, Geneva, Arial, sans-serif; }
+    .campus-preview { display: block; width: 100%; height: 100%; max-height: 300px; object-fit: cover; border-radius: 0 16px 16px 0; }
+    .campus-open, .campus-close { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: 500 13px/1.5 var(--display); text-decoration: none; cursor: pointer; }
+    .campus-open:hover, .campus-close:hover { background: #094382; }
+    .campus-dialog { padding: 0; border: 1px solid var(--line); border-radius: 16px; width: min(1120px, calc(100% - 32px)); height: min(820px, calc(100dvh - 32px)); max-width: none; max-height: none; color: var(--ink); background: #fff; overflow: hidden; }
+    .campus-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+    .campus-dialog::backdrop { background: rgb(23 46 80 / .55); }
+    html:has(.campus-dialog[open]) { overflow: hidden; }
+    .campus-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+    .campus-external { color: var(--blue); padding: 8px 2px; font-size: 13px; }
+    .campus-frame { display: block; border: 0; width: 100%; height: 100%; background: #f2f5fa; }
     .repeat-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .repeat-buttons .max { margin-top: 0; }
     .reviews { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
@@ -120,12 +133,16 @@
       .review-controls { margin-left: auto; }
       .review-card { padding: 22px; }
       .features { margin-top: 36px; padding-top: 26px; }
-      .features > h2, .repeat-cta h2 { font-size: 19px; }
+      .features > h2, .campus-section h2, .repeat-cta h2 { font-size: 19px; }
       .feature-grid, .topic-groups, .repeat-buttons { grid-template-columns: minmax(0, 1fr); }
       .feature-card { padding: 20px; }
       .feature-card h3, .all-topics summary, .topic-groups h3, .room-pilot h3 { font-size: 14px; }
       .room-pilot { padding: 20px; }
-      .repeat-cta { margin-top: 32px; }
+      .campus-section, .repeat-cta { margin-top: 32px; }
+      .campus-card { grid-template-columns: minmax(0, 1fr); }
+      .campus-copy { padding: 20px; }
+      .campus-preview { grid-row: 1; height: auto; aspect-ratio: 2 / 1; border-radius: 16px 16px 0 0; }
+      .campus-dialog { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
     }
     @media (prefers-reduced-motion: reduce) { .messenger { transition: none; } a.messenger:hover { transform: none; } }
   </style>
@@ -161,6 +178,22 @@
           </a>
         </section>
       </div>
+      <section class="campus-section" id="campus-map" aria-labelledby="campus-title">
+        <h2 id="campus-title">3D-карта кампуса</h2>
+        <div class="campus-card">
+          <div class="campus-copy">
+            <p>Посмотри, где находятся корпуса, и найди аудиторию на плане этажа.</p>
+            <a class="campus-open" href="https://campus.91.184.242.58.sslip.io/">Открыть карту</a>
+          </div>
+          <img class="campus-preview" src="./assets/campus-preview.jpg" width="1050" height="720" loading="lazy" decoding="async" alt="">
+        </div>
+        <dialog class="campus-dialog" aria-labelledby="campus-title">
+          <div class="campus-toolbar">
+            <a class="campus-external" href="https://campus.91.184.242.58.sslip.io/" target="_blank" rel="noopener">Открыть в новой вкладке ↗</a>
+            <form method="dialog"><button class="campus-close" autofocus>Закрыть</button></form>
+          </div>
+        </dialog>
+      </section>
       <section class="reviews" id="reviews" aria-labelledby="reviews-title" aria-roledescription="карусель">
         <div class="reviews-heading">
           <div><h2 id="reviews-title">Отзывы</h2><p>25 отзывов · сентябрь — декабрь 2026</p></div>
@@ -476,6 +509,26 @@
           manual.focus();
           manual.select();
         }
+      });
+    }
+
+    const campusLink = document.querySelector('.campus-open');
+    const campusDialog = document.querySelector('.campus-dialog');
+    if (typeof campusDialog.showModal === 'function') {
+      campusLink.setAttribute('aria-haspopup', 'dialog');
+      campusLink.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        campusDialog.showModal();
+        const frame = document.createElement('iframe');
+        frame.className = 'campus-frame';
+        frame.title = 'Интерактивная карта кампуса НГУЭУ';
+        frame.src = campusLink.href;
+        campusDialog.append(frame);
+      });
+      campusDialog.addEventListener('close', () => {
+        campusDialog.querySelector('iframe').remove();
+        campusLink.focus({ preventScroll: true });
       });
     }
   </script>

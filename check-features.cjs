@@ -21,15 +21,15 @@ const questions = [
     page.on('popup', () => popups++);
     const response = await page.goto(url);
     assert.equal(response.status(), 200);
-    const html = await response.text();
+    const html = (await response.text()).replace(/\r\n/g, '\n');
     if (process.argv[3]) {
-      const baseline = fs.readFileSync(process.argv[3], 'utf8');
-      const hero = source => source.slice(source.indexOf('<div class="hero">'), source.indexOf('<section class="reviews"'));
-      const reviews = (source, next) => source.slice(source.indexOf('<section class="reviews"'), source.indexOf(next));
+      const baseline = fs.readFileSync(process.argv[3], 'utf8').replace(/\r\n/g, '\n');
+      const hero = source => source.slice(source.indexOf('<div class="hero">'), source.indexOf('<section class="campus-section"') === -1 ? source.indexOf('<section class="reviews"') : source.indexOf('<section class="campus-section"'));
+      const reviews = source => source.match(/<section class="reviews"[\s\S]*?<\/section>/)[0];
       assert.equal(hero(html), hero(baseline), 'Hero HTML must remain unchanged');
-      assert.equal(reviews(html, '<section class="features"'), reviews(baseline, '<section class="examples"'), 'All original reviews and metadata must remain unchanged');
+      assert.equal(reviews(html), reviews(baseline), 'All public reviews and metadata must remain unchanged');
       const originalScript = baseline.match(/<script>([\s\S]*?)<\/script>/)[1].trim();
-      assert(html.match(/<script>([\s\S]*?)<\/script>/)[1].trim().startsWith(originalScript), 'Carousel code must remain unchanged');
+      assert(html.match(/<script>([\s\S]*?)<\/script>/)[1].trim().startsWith(originalScript), 'Existing landing code must remain unchanged');
     }
     await page.evaluate(() => document.fonts.ready);
     assert.deepEqual(await page.locator('.question-text').allTextContents(), questions);
@@ -45,7 +45,7 @@ const questions = [
       assert.equal(await page.locator('.feature-grid').evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length), width <= 650 ? 1 : 2);
       const headingFonts = await page.locator('.feature-card h3, .all-topics summary, .topic-groups h3, .room-pilot h3').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).font));
       assert.equal(new Set(headingFonts).size, 1, 'All capability headings must use the same typography');
-      const order = await page.evaluate(() => ['.hero', '.reviews', '.features', '.repeat-cta'].map(selector => document.querySelector(selector).getBoundingClientRect()));
+      const order = await page.evaluate(() => ['.hero', '.campus-section', '.reviews', '.features', '.repeat-cta'].map(selector => document.querySelector(selector).getBoundingClientRect()));
       for (let i = 1; i < order.length; i++) assert(order[i].top >= order[i - 1].bottom);
       const summary = page.locator('.all-topics summary');
       await summary.focus();
@@ -69,6 +69,26 @@ const questions = [
     }
     assert.equal(popups, 0);
     console.log('All six examples copy exact text using the real clipboard; no navigation PASS');
+    const mapLink = page.locator('.campus-open');
+    const mapURL = await mapLink.getAttribute('href');
+    const mapDialog = page.locator('.campus-dialog');
+    assert.equal(await mapDialog.locator('iframe').count(), 0);
+    await page.route(mapURL, route => route.fulfill({ contentType: 'text/html', body: '<title>Campus test</title>' }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mapLink.focus();
+    await page.keyboard.press('Enter');
+    assert(await mapDialog.isVisible());
+    assert.equal(await mapDialog.locator('iframe').getAttribute('src'), mapURL);
+    assert.equal(await mapDialog.locator('.campus-external').getAttribute('href'), mapURL);
+    assert(await mapDialog.evaluate(dialog => {
+      const { x, y, width, height } = dialog.getBoundingClientRect();
+      return Math.abs(x) < 1 && Math.abs(y) < 1 &&
+        Math.abs(width - innerWidth) < 1 && Math.abs(height - innerHeight) < 1;
+    }));
+    await page.keyboard.press('Escape');
+    await mapDialog.locator('iframe').waitFor({ state: 'detached' });
+    assert(await mapLink.evaluate(link => document.activeElement === link));
+    console.log('Campus map loads on demand, fills the phone viewport and restores focus on close PASS');
     for (const mode of ['reject', 'missing', 'pending']) {
       const fallback = await browser.newPage({ viewport: { width: 390, height: 844 } });
       await fallback.addInitScript(mode => {
