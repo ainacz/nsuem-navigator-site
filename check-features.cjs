@@ -24,19 +24,23 @@ const questions = [
     const html = (await response.text()).replace(/\r\n/g, '\n');
     if (process.argv[3]) {
       const baseline = fs.readFileSync(process.argv[3], 'utf8').replace(/\r\n/g, '\n');
-      const hero = source => source.slice(source.indexOf('<div class="hero">'), source.indexOf('<section class="campus-section"') === -1 ? source.indexOf('<section class="reviews"') : source.indexOf('<section class="campus-section"'));
       const reviews = source => source.match(/<section class="reviews"[\s\S]*?<\/section>/)[0];
-      assert.equal(hero(html), hero(baseline), 'Hero HTML must remain unchanged');
       assert.equal(reviews(html), reviews(baseline), 'All public reviews and metadata must remain unchanged');
       const originalScript = baseline.match(/<script>([\s\S]*?)<\/script>/)[1].trim();
       assert(html.match(/<script>([\s\S]*?)<\/script>/)[1].trim().startsWith(originalScript), 'Existing landing code must remain unchanged');
     }
     await page.evaluate(() => document.fonts.ready);
+    const heroChat = page.getByRole('button', { name: 'Открыть веб-чат' });
+    await heroChat.click();
+    const webChat = page.getByRole('dialog', { name: 'Чат с Навигатором' });
+    assert(await webChat.isVisible());
+    await webChat.getByRole('button', { name: 'Закрыть чат' }).click();
+    await page.waitForFunction(() => document.activeElement.matches('.hero-chat') && !document.querySelector('#web-chat').open);
     assert.deepEqual(await page.locator('.question-text').allTextContents(), questions);
     assert.equal(await page.locator('.feature-card').count(), 6);
     assert.deepEqual(await page.locator('a.messenger').evaluateAll(nodes => nodes.map(node => node.href)), [
-      'https://t.me/ninhkurs_bot', 'https://max.ru/se13712944_1_bot',
-      'https://t.me/ninhkurs_bot', 'https://max.ru/se13712944_1_bot'
+      'https://t.me/ninhkurs_bot', 'https://max.ru/se13712944_1_bot', 'https://vk.ru/navigatornsuem',
+      'https://t.me/ninhkurs_bot', 'https://max.ru/se13712944_1_bot', 'https://vk.ru/navigatornsuem'
     ]);
     assert.equal(await page.locator('.room-note').textContent(), 'Отсутствие занятий в расписании не означает разрешение занять аудиторию.');
     for (const width of [320, 390, 640, 768, 1440]) {

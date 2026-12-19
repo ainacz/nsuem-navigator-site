@@ -78,16 +78,33 @@
     widget.style.setProperty('--chat-keyboard', `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
   }
 
-  launcher.addEventListener('click', () => {
+  const heroChat = document.querySelector('.hero-chat');
+  let opener = launcher;
+  function openChat(button) {
     if (dialog.open) {
-      dialog.close();
+      dialog.querySelector('.web-chat-close').focus({ preventScroll: true });
       return;
     }
+    opener = button;
     fitViewport();
     viewport?.addEventListener('resize', fitViewport);
     viewport?.addEventListener('scroll', fitViewport);
     dialog.show();
     launcher.setAttribute('aria-expanded', 'true');
+    heroChat?.setAttribute('aria-expanded', 'true');
+  }
+
+  if (heroChat) {
+    heroChat.setAttribute('aria-expanded', 'false');
+    heroChat.addEventListener('click', () => openChat(heroChat));
+    heroChat.hidden = false;
+  }
+  launcher.addEventListener('click', () => {
+    if (dialog.open) {
+      dialog.close();
+      return;
+    }
+    openChat(launcher);
   });
   widget.addEventListener('keydown', event => {
     if (event.key === 'Escape' && dialog.open) {
@@ -101,7 +118,8 @@
     viewport?.removeEventListener('scroll', fitViewport);
     widget.style.removeProperty('--chat-keyboard');
     launcher.setAttribute('aria-expanded', 'false');
-    launcher.focus({ preventScroll: true });
+    heroChat?.setAttribute('aria-expanded', 'false');
+    opener.focus({ preventScroll: true });
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
